@@ -226,7 +226,7 @@ ${strip(STRIP)}
   <ol class="moments">${moments}</ol>
   <a class="link" href="/agenda/">Volledige agenda ${ICON.arrow}</a>
 </section>`;
-  return shell({ title: 'Williams · beelden van William Roobrouck', desc: 'Beelden in cortenstaal, staal, brons, licht en vuur van William Roobrouck, gemaakt in zijn atelier in Laarne. Werk uit de collectie of op maat.', body, bodyClass: 'is-home' });
+  return shell({ title: 'Homepage - Williams Design', desc: 'Beelden in cortenstaal, staal, brons, licht en vuur van William Roobrouck, gemaakt in zijn atelier in Laarne. Werk uit de collectie of op maat.', body, bodyClass: 'is-home' });
 }
 
 /* ---------- Pagina's na de homepage (opbouw goedgekeurd in PROJECT.md §17) ----------
@@ -266,7 +266,7 @@ function spread(list, cls = '') {
 function werk() {
   const filters = [['alle', 'Alle', works.length], ...Object.entries(CATS).map(([k, c]) => [k, c.short, works.filter(w => w.categories.includes(k)).length])];
   return shell({
-    title: 'Werk · Williams', active: 'werk',
+    title: 'Werk - Williams Design', active: 'werk',
     desc: 'Alle beelden van William Roobrouck: cortenstaal, staal, brons, licht en vuur. Uit de collectie of op maat gemaakt in zijn atelier in Laarne.',
     body: `<div class="pg pg-werk">
   ${crumbs([['Werk']])}
@@ -299,7 +299,7 @@ function werkpagina(w, i) {
   const cat = w.categories[0];
   const mk = w.makingOf.map(m => `<button class="zoom mk-i" style="--ar:${ar(m)}" data-full="${IMG}${m.src}-1800.webp" data-cap="${esc(w.title)} in het atelier" aria-label="${esc(w.title)} in het atelier, groter bekijken">${pic(m, `${w.title} in het atelier`, '(max-width: 900px) 70vw, 30vw')}</button>`).join('');
   return shell({
-    title: `${w.title} · Williams`, active: 'werk',
+    title: `${w.title} - Williams Design`, active: 'werk',
     desc: `${w.title}${w.year ? ` (${w.year})` : ''}, een beeld van William Roobrouck. ${w.story[0] ? w.story[0].slice(0, 110) : 'Handgemaakt in zijn atelier in Laarne.'}`.slice(0, 158),
     body: `<article class="pg pg-wp">
   ${crumbs([['Werk', '/werk/'], ...(cat ? [[CATS[cat].t, `/${cat}/`]] : []), [w.title]])}
@@ -321,53 +321,86 @@ function werkpagina(w, i) {
   });
 }
 
-/* ---------- Categoriepagina's ---------- */
+/* ---------- Categoriepagina's ----------
+   Titel, beschrijving en tekst woordelijk van de oude site (SEO-pagina's, PROJECT.md: volledige tekst behouden).
+   Blokken: ['h2'|'h3'|'p', tekst], ['ul', [items]], ['steps', [[titel, tekst]]], ['links', [[tekst, url]]] */
 const CAT_PAGE = {
   'cortenstaal-tuinkunst': {
-    title: 'Tuinkunst in cortenstaal · Williams', img: pg('IMG_1043'), alt: 'Twee bollen in cortenstaal op een terras',
-    desc: 'Tuinbeelden in cortenstaal van William Roobrouck: handgemaakt, weerbestendig en onderhoudsvrij. Uit de collectie of op maat.',
-    lead: 'Warm, roestbruin en onderhoudsvrij. Cortenstaal leeft mee met de seizoenen.', more: 'Lees meer over cortenstaal',
+    title: 'Tuinkunst in cortenstaal | Williams Design', img: pg('IMG_1043'), alt: 'Twee bollen in cortenstaal op een terras',
+    desc: 'Op zoek naar unieke tuinkunst in cortenstaal? Ontdek de handgemaakte, robuuste en volledig weerbestendige tuinbeelden van William Roobrouck.',
+    intro: ['Cortenstaal tuinkunst: balans in robuustheid', 'Cortenstaal is een van de meest geliefde materialen voor buitenkunst, en dat is niet zonder reden. De warme, roestbruine kleur vormt een schitterend contrast met de natuurlijke elementen in je tuin.', 'William Roobrouck ontwerpt en creëert unieke tuinkunst van cortenstaal die naadloos opgaat in elke buitenruimte, van strakke moderne tuinen tot weelderige landschappen.'],
     text: [
-      ['Wat is cortenstaal?', ['Cortenstaal, ook wel weervast staal genoemd, beschermt zichzelf. Buiten vormt zich een dichte roestlaag, de patina. Die laag sluit het materiaal af, zodat het staal niet verder doorroest.', 'De aardse, oranjebruine tinten lichten op in de avondzon en passen bij herfstkleuren, hout en het groen in de tuin.']],
-      ['Onderhoudsvrij', ['Je hoeft het beeld niet te lakken of schoon te maken, en in de winter blijft het gewoon buiten staan. Cortenstaal leeft mee met de seizoenen en wordt met de jaren mooier.']],
-      ['Hoe het gemaakt wordt', ['Alles begint met een schets. Daarna worden de zware stalen platen op maat uitgesneden, gewalst of geplooid en naadloos aan elkaar gelast. William doet alles zelf, in zijn eigen atelier.', 'Het beeld verlaat het atelier vaak nog donkergrijs. Buiten doet de natuur de rest en krijgt het zijn warme, roestbruine kleur.']],
-      ['Op maat', ['Heb je een bijzondere plek in de tuin of zoek je een beeld met specifieke afmetingen? William denkt mee over de verhoudingen, het licht en de plaatsing, van het eerste idee tot de installatie.']],
+      ['h2', 'Wat is cortenstaal?'],
+      ['p', 'Cortenstaal, ook wel weervast staal genoemd, heeft een unieke eigenschap: het beschermt zichzelf. Door blootstelling aan de buitenlucht vormt zich een dichte roestlaag, de zogeheten patina. Deze oxidatielaag sluit het materiaal af en voorkomt dat het staal verder doorroest.'],
+      ['p', 'Esthetisch gezien is het materiaal een echte kameleon. De aardse, oranjebruine tinten lichten prachtig op in de avondzon en blenden moeiteloos met herfstkleuren, hout en de frisgroene beplanting in de tuin.'],
+      ['h2', 'Cortenstaal en de natuur gaan hand in hand'],
+      ['p', 'Dankzij die natuurlijke oxidatielaag is het materiaal niet alleen extreem duurzaam en weerbestendig, maar ook volledig onderhoudsvrij. Ideaal voor een kunstwerk buiten. Je hoeft het beeld niet te lakken, niet schoon te schrobben en in de winter kan het gewoon buiten blijven staan. Het cortenstaal leeft met de seizoenen mee en wordt met de jaren eigenlijk alleen maar mooier.'],
+      ['h2', 'Hoe wordt cortenstaal tuinkunst gemaakt?'],
+      ['p', 'Elk kunstwerk van William Roobrouck begint met een visie en een ruw stuk staal. Van het snijden en walsen tot het vakkundig lassen: William doet alles zelf in zijn eigen atelier. De stugge, robuuste eigenschappen van cortenstaal vragen om technische vakkennis en precisie.'],
+      ['steps', [
+        ['Ontwerp &amp; uitsnede', 'Alles begint met een schets of concept. Vervolgens worden de zware stalen platen met uiterste precisie op maat uitgesneden.'],
+        ['Walsen &amp; plooien', 'Om de dynamiek in het beeld te krijgen, wordt het staal gewalst of geplooid. Hier ontstaat de basis voor de ronde vormen of strakke geometrische hoeken.'],
+        ['Lassen', 'Dit is het échte handwerk. De losse elementen worden naadloos en ijzersterk aan elkaar gelast.'],
+        ['Het roestproces', 'Het kunstwerk verlaat het atelier vaak nog als donkergrijs, blank staal. Eenmaal buiten in de elementen doet de natuur de rest en ontwikkelt het beeld zijn warme, roestbruine kleur.'],
+      ]],
+      ['p', 'William is gespecialiseerd in grote werken. Hij laat zich niet afschrikken door de stugheid, het gewicht of de uitdagende bewerking van het materiaal. Integendeel: met zijn technische bagage zet hij deze zware platen moeiteloos om in verfijnd abstract werk of strakke geometrische objecten.'],
+      ['links', [['Meer over grote werken', '/grote-tuinbeelden/'], ['Meer over abstracte werken', '/abstracte-beelden-tuin/']]],
+      ['h2', 'Cortenstaal tuinkunst op maat'],
+      ['p', 'Naast de bestaande collectie kun je er ook voor kiezen om een werk volledig op maat te laten maken. Heb je een specifieke, uitdagende plek in de tuin of zoek je een eyecatcher met specifieke afmetingen?'],
+      ['p', 'William denkt met je mee over de juiste verhoudingen, de lichtinval en de beste plaatsing. Van het eerste idee tot de uiteindelijke installatie in je tuin: je krijgt een uniek, handgemaakt object dat perfect aansluit bij jouw omgeving.'],
     ],
   },
   'abstracte-beelden-tuin': {
-    title: 'Abstracte beelden voor je tuin · Williams', img: pg('equilibre_01'), alt: 'Equilibre, een halve maan in cortenstaal in een tuin',
-    desc: 'Abstracte tuinbeelden in cortenstaal en brons van William Roobrouck. Handgemaakt, uit de collectie of op maat voor jouw tuin.',
-    lead: 'Vorm, lijn en licht in plaats van een herkenbare figuur.', more: 'Lees meer over abstracte tuinbeelden',
+    title: 'Abstracte beelden voor je tuin | Williams Design', img: pg('equilibre_01'), alt: 'Equilibre, een halve maan in cortenstaal in een tuin',
+    desc: 'Op zoek naar abstracte beelden voor je tuin? Ontdek de unieke, handgemaakte sculpturen in staal en brons van kunstenaar William Roobrouck.',
+    intro: ['Abstracte beelden voor de tuin: een spel van vorm &amp; verbeelding', 'Een tuin is meer dan alleen groen. Het is een verlengstuk van je leefomgeving, een plek voor rust, beleving en inspiratie. Met een abstract beeld in de tuin creëer je een uniek spanningsveld tussen de organische vormen van de natuur en de vloeiende lijnen van het kunstwerk. William Roobrouck ontwerpt en smeedt unieke abstracte objecten die jouw buitenruimte transformeren tot een persoonlijke galerij.'],
     text: [
-      ['Waarom abstract?', ['Een abstract werk toont geen figuur of dier, maar draait om vormen, lijnen en verhoudingen. Bij William zijn dat geometrische elementen of zachte, vloeiende curven.', 'Buiten en op groot formaat komt abstracte kunst het best tot zijn recht, door het contrast tussen de groei van planten en bomen en de strakke lijnen van het werk.']],
-      ['Cortenstaal', ['Cortenstaal krijgt na verloop van tijd een warme, roestbruine laag die het materiaal beschermt. Zo is het beeld weerbestendig en onderhoudsvrij, en de aardse tinten passen bij het groen van de tuin.']],
-      ['Brons', ['Brons is klassiek en oersterk en gaat generaties mee. Buiten krijgt het een patina die het beeld nog meer karakter geeft, in een moderne en in een klassieke tuin.']],
-      ['Voor jouw tuin', ['Of je nu een stadstuin hebt of een landschapstuin: je kiest een bestaand ontwerp of laat een beeld op maat maken. William denkt mee over de verhoudingen en de beste plek.']],
+      ['h2', 'Waarom kiezen voor een abstract tuinbeeld?'],
+      ['p', 'Een kunstwerk krijgt de stempel ‘abstract’ wanneer het geen letterlijke weergave is van de werkelijkheid. In plaats van een herkenbaar figuur of dier, draait het om de pure compositie van vormen, lijnen en verhoudingen. In de werken van William zie je dit terug in het gebruik van geometrische elementen of zachte, vloeiende curven.'],
+      ['p', 'Abstracte kunst komt uitzonderlijk goed tot zijn recht in een groot formaat in een buitenruimte. Een van de voornaamste redenen hiervoor is het contrast tussen de organische groei van planten en bomen en de strakke, vloeiende lijnen van het werk.'],
+      ['h2', 'Handgemaakt uit unieke materialen'],
+      ['p', 'De abstracte beelden voor tuinen van William worden telkens gemaakt uit materialen die de vormen ondersteunen én terwijl inspelen op de omgeving. Zowel cortenstaal als brons reageren op een natuurlijke manier op hun omgeving.'],
+      ['h3', 'Cortenstaal'],
+      ['p', 'Cortenstaal is een metaallegering die bekendstaat om zijn warme, roestbruine kleur. De typische roestlaag ontstaat na verloop van tijd en vormt een dichte beschermlaag. Hierdoor roest het materiaal niet door en wordt het beeld volledig weerbestendig en onderhoudsvrij. De aardse tinten blenden prachtig met natuurlijke groentinten, wat cortenstaal een ideaal materiaal maakt voor tuinbeelden.'],
+      ['h3', 'Brons'],
+      ['p', 'Brons is een klassiek en oersterk materiaal dat generaties lang meegaat. In de buitenlucht ontwikkelt brons na verloop van tijd een karakteristieke patina die het beeld nog meer karakter geeft. Het zorgt voor een tijdloze, luxueuze uitstraling die zowel in een moderne als klassieke tuin perfect tot zijn recht komt.'],
+      ['h2', 'Een uniek abstract beeld voor jouw tuin'],
+      ['p', 'Of je nu een compacte stadstuin hebt of een uitgestrekte landschapstuin, een abstract beeld moet perfect in de ruimte passen. Je kunt ervoor kiezen om een bestaand ontwerp van Williams te plaatsen, maar je kan ook een abstract beeld voor je tuin volledig op maat laten maken. William denkt met je mee over de juiste verhoudingen en de beste plaatsing zodat je kunstwerk naadloos aansluit bij zijn omgeving.'],
     ],
   },
   'grote-tuinbeelden': {
-    title: 'Grote tuinbeelden · Williams', img: im(by['through-your-eyes'].cover.src), alt: 'Through your eyes, een groot hoofd in cortenstaal in een tuin',
-    desc: 'Grote tuinbeelden en monumentaal werk van William Roobrouck, tot negen meter hoog. Van ontwerp tot plaatsing.',
-    lead: 'Werk dat je van ver ziet en van dichtbij overrompelt.', more: 'Lees meer over grote tuinbeelden',
+    title: 'Grote tuinbeelden| Williams Design', img: im(by['through-your-eyes'].cover.src), alt: 'Through your eyes, een groot hoofd in cortenstaal in een tuin',
+    desc: 'Op zoek naar een monumentaal beeldhouwwerk voor je tuin? Ontdek de imposante grote tuinbeelden van kunstenaar William Roobrouck.',
+    intro: ['Grote tuinbeelden: een indrukwekkend statement', 'Een uitgestrekte tuin, een strak landschap of een ruim bedrijfspand vragen om kunst met volume. Waar een klein kunstwerk al snel in het niets verdwijnt, trekt een groot tuinbeeld juist de aandacht. William Roobrouck is gespecialiseerd in het ontwerpen en creëren van grote tuinbeelden die niet alleen opvallen, maar ook perfect in harmonie zijn met hun omgeving.'],
     text: [
-      ['Vakmanschap op grote schaal', ['Een groot beeld is geen uitvergroot schaalmodel. Hoe groter het werk, hoe belangrijker de constructie, het zwaartepunt en de windbelasting.', 'William last, walst en plooit zware platen cortenstaal en brons zelf in zijn atelier. Elk werk is veilig gebouwd en gaat generaties mee.']],
-      ['Van ontwerp tot plaatsing', ['Eerst kijken we samen naar de plek, de verhoudingen en de ondergrond. Waar nodig zorgt William voor de fundering, zoals een betonpoer, zodat het beeld waterpas en stormvast staat. Daarna wordt het met de juiste machines op zijn plek gehesen en verankerd.']],
-      ['De impact van grootte', ['Een groot beeld trekt je blik diep de tuin in en geeft de ruimte houvast. Van dichtbij verandert de schaal je perspectief.']],
-      ['Op maat', ['Vind je in de collectie niet de juiste maat? Samen bepalen jullie de hoogte, de breedte, het materiaal en de vorm.']],
+      ['h2', 'Vakmanschap op grote schaal'],
+      ['p', 'Het creëren van grote tuinbeelden is een vak apart. Het is niet simpelweg het uitvergroten van een klein schaalmodel; het vereist diepgaande technische kennis. Hoe groter het werk, hoe belangrijker de constructie, het zwaartepunt en de windbelasting worden.'],
+      ['p', 'William combineert zijn artistieke visie met puur technisch vakmanschap. Hij last, walst en plooit zware platen van cortenstaal en brons eigenhandig in zijn atelier. Elk object is oersterk, veilig geconstrueerd en gebouwd om generaties lang mee te gaan.'],
+      ['h2', 'Van ontwerp tot plaatsing in de tuin'],
+      ['ul', ['<b>Locatiebezoek:</b> Samen kijken we naar de beste plek, de ideale verhoudingen en de ondergrond', '<b>Fundering:</b> Indien nodig zorgt William voor advies of uitvoering van de juiste fundering (zoals een betonpoer), zodat het beeld altijd waterpas en stormvast staat.', '<b>Transport &amp; installatie:</b> Met de juiste machines en uiterste precisie wordt het kunstwerk veilig op zijn plek gehesen en verankerd.']],
+      ['h2', 'De impact van grootte'],
+      ['p', 'Een groot beeld fungeert als een visueel ankerpunt. Het trekt je blik direct diep de tuin in en geeft de buitenruimte een heldere, ruimtelijke indeling. Maar de ware magie ontstaat pas wanneer je dichterbij komt. De schaal van het werk verandert je perspectief; je wordt haast overrompeld door het volume en volledig opgezogen in het verhaal dat het beeld vertelt.'],
+      ['h2', 'Een groot tuinbeeld op maat'],
+      ['p', 'Heb je een specifieke plek in gedachten, maar vind je in de huidige collectie niet exact de juiste afmetingen? William maakt grote tuinbeelden volledig op maat. Samen bespreken we de gewenste hoogte, breedte, het materiaal en de vorm. Zo ontstaat er een krachtig, op maat gemaakt kunstwerk dat naadloos aansluit bij jouw specifieke omgeving.'],
     ],
   },
 };
+const block = ([t, v]) => t === 'ul' ? `<ul>${v.map(x => `<li>${x}</li>`).join('')}</ul>`
+  : t === 'steps' ? `<ol class="pg-steps">${v.map(([h, x]) => `<li><h3>${h}</h3><p>${x}</p></li>`).join('')}</ol>`
+  : t === 'links' ? `<p class="pg-links">${v.map(([x, u]) => `<a class="link" href="${u}">${x} ${ICON.arrow}</a>`).join('')}</p>`
+  : `<${t}>${v}</${t}>`;
 function categorie(key) {
   const c = CATS[key], p = CAT_PAGE[key], list = works.filter(w => w.categories.includes(key));
+  const [ih, ...ips] = p.intro;
   return shell({
     title: p.title, desc: p.desc, active: 'werk',
     body: `<div class="pg pg-cat">
   <section class="pg-cat-top">
-    <div class="pg-cat-t">${crumbs([['Werk', '/werk/'], [c.t]])}<h1>${esc(c.t)}</h1><p class="lead">${p.lead}</p></div>
+    <div class="pg-cat-t">${crumbs([['Werk', '/werk/'], [c.t]])}<h1>${esc(c.t)}</h1><h2 class="pg-cat-h">${ih}</h2>${ips.map((t, k) => `<p${k ? '' : ' class="lead"'}>${t}</p>`).join('')}</div>
     <figure class="pg-cat-img">${pic(p.img, p.alt, '(max-width: 900px) 90vw, 34vw', '', true)}</figure>
   </section>
   ${spread(list)}
-  <details class="pg-more"><summary>${p.more}</summary><div>${p.text.map(([h, ps]) => `<h2>${h}</h2>${ps.map(t => `<p>${t}</p>`).join('')}`).join('')}</div></details>
+  <section class="pg-seo">${p.text.map(block).join('')}</section>
   <div class="pg-end">${ctaBtn(contactUrl('maat'))}</div>
 </div>`,
   });
@@ -387,7 +420,7 @@ function opdrachten() {
   ];
   const hero = by['ring-of-hope'].cover;
   return shell({
-    title: 'Opdrachten · Williams', active: 'opdrachten',
+    title: 'Opdrachten - Williams Design', active: 'opdrachten',
     desc: 'Een beeld op maat voor een tuin, een stad, een bedrijf of een evenement. William Roobrouck ontwerpt, maakt en plaatst het zelf.',
     body: `<div class="pg pg-op">
   ${crumbs([['Opdrachten']])}
@@ -414,7 +447,7 @@ function over() {
     ['m-3', im('werken/proud/making-of-04'), 'William voor Proud, negen meter hoog', 'Nu', 'Beelden tot negen meter hoog, zoals Proud in Knokke-Heist.'],
   ];
   return shell({
-    title: 'Over William · Williams', active: 'over',
+    title: 'Over William - Williams Design', active: 'over',
     desc: 'William Roobrouck (1977) maakt beelden in staal, cortenstaal en brons. Van de eerste schets tot het laatste laspunt doet hij alles zelf, in Laarne.',
     body: `<div class="pg pg-ov">
   ${crumbs([['Over William']])}
@@ -425,9 +458,13 @@ function over() {
   <p class="pg-quote">Van de eerste schets tot het laatste laspunt doet hij alles zelf.</p>
   <section class="pg-moments" aria-label="Momenten">${moments.map(([cls, i, alt, t, s]) => `<figure class="${cls}">${pic(i, alt, '(max-width: 900px) 90vw, 40vw')}<figcaption><b>${t}</b>${s}</figcaption></figure>`).join('')}</section>
   <div class="pg-ov-txt">
-    <p>Geboren in Tienen in 1977, als kind vaak tussen Gent en De Panne. Zijn moeder schilderde aquarellen, zijn grootmoeder met olieverf, en zijn grootvader werkte met metaal, toevallig in de Kunstenaarslaan in De Panne.</p>
-    <p>Onder de naam Williams maakt hij objecten, beelden en design. Zijn inspiratie haalt hij uit de mens en de natuur, en vaak worden dat gezichten. Ze combineren staal en vuur, of ze werken met licht.</p>
-    <a class="link" href="/werk/">Bekijk het werk ${ICON.arrow}</a>
+    <h2>In het verleden</h2>
+    <p>William Roobrouck is geboren in Tienen in 1977, en pendelde als kind vaak tussen Gent en De Panne. Hij vond zijn wederhelft voorbij de taalgrens en streek rond 2008 neer in Laarne.</p>
+    <p>William is al van kleins af aan bezig met kunst en vormgeving. De moeder van William heeft kunstgeschiedenis gestudeerd en schilderde aquarellen. Zijn grootmoeder maakte olieverfschilderijen en zijn grootvader was artistiek met metaal bezig. In het atelier bij zijn grootvader aan zee leerde hij als kind al boren, lassen en zagen. ‘Knutselen met machines’, dat was nu eenmaal wat opa deed. Toeval of niet, maar opa’s atelier was in de Kunstenaarslaan 6 in De Panne.</p>
+    <p>Ontelbare uren sleten ze samen in het atelier, maar William liep ook warm voor tekenen en keramiek en zeilen en motorace en metaalbewerking en techniek en, en, en,.. Het was een jongen met een tomeloze energie en een onblusbare nieuwsgierigheid. Twee eigenschappen die in de loop van de jaren niet verloren gingen, gelukkig maar!</p>
+    <h2>In het heden</h2>
+    <p>Onder de noemer ‘Williams’ maakt William Roobrouck objecten, sculpturen, kunstwerken en stukken design waaruit zijn liefde spreekt voor vormen, ruwe materialen en handwerk. Hij vindt zijn inspiratie in de mens en de natuur, en vertaalt dit vaak in gezichten. Van de allereerste schets tot het allerlaatste laspunt: hij doet alles zelf. En dat doet hij met kennis van zaken. De materialen worden zorgvuldig geselecteerd en bewerkt volgens de regels van de kunst. Combineer twee gouden handen en een levendige fantasie met tonnen technische bagage en de leerjaren bij pepe aan zee en je krijgt objecten met een ziel. Ze combineren staal en vuur of ze toveren met licht, maar telkens verbazen ze de mens weer opnieuw.</p>
+    <a class="link" href="/werk/">Ontdek mijn portfolio ${ICON.arrow}</a>
   </div>
 </div>`,
   });
@@ -436,27 +473,40 @@ function over() {
 /* ---------- Agenda ---------- */
 // Komende evenementen: leeg tot William nieuwe data bezorgt. Vorm: [titel, datum, plaats, route-url, beeld]
 const UPCOMING = [];
+// Woordelijk van de oude site (agenda; 2024 komt van de oude homepage). Lijnen per jaar, oud: één regel per event.
 const YEARS = [
-  ['2024', 'Een monumentaal werk voor Fujirebio in Zwijnaarde. Expositie op de kunstenroute Kwa-art in Kwaremont. Wintertentoonstelling in de Winterbar. Tentoonstelling in Laarne, van 14 tot 22 december.', pg('will4'), 'Werk van William op de kunstenroute Kwa-art'],
-  ['2022', 'Biënnale Artbox Expo in Venetië, van maart tot juli. Tuindagen in Kasteel Beervelde, in mei en oktober. Tentoonstelling in CC Scharpoord, Knokke-Heist. Expo De zomer van Wechel in Kasteel Wechelderzande, Lille.'],
-  ['2021', 'Artbox Expo in Zürich. Kunst in het dorp in OC Ter Loo, Bellingen. Zomerexpositie in De Maalderij, Zaffelare. Lak@rt Kunstroute in Laarne.'],
-  ['2020', 'Zomerexpositie in De Maalderij, Zaffelare. Art Knokke-Heist.'],
-  ['2019', 'Through your eyes wint zilver op de RHS Hampton Court Palace Garden Festival in Londen. Ook te zien in Art Center Horus in Latem, Buiten Beeld in Knokke-Heist, Beeldentuin Ravesteyn bij Rotterdam, de beeldenroute in Lo-Reninge, Expo Janot in Beersel en Lak@rt in Brugge en Laarne.', im(by['through-your-eyes'].gallery[0].src), 'Through your eyes op het festival in Hampton Court'],
-  ['2018', 'Mystique Sphere op de RHS Hampton Court Palace Garden Festival in Londen.', by['mystique-sphere'].cover, 'Mystique Sphere in een weide'],
+  ['2024', ['Wintertentoonstelling Winterbar', 'Tentoonstelling in Laarne van 14/12 tem 22/12', 'Expositie / kunstenroute Kwa-art @ Kwaremont', 'New monumental Artwork @ Fujirebio - Belgium - Ghent / Zwijnaarde technologiepark'], pg('will4'), 'Werk van William op de kunstenroute Kwa-art'],
+  ['2022', ['Biënnale Artbox Expo, Venetië, Italië, 2022 (08/03 - 30/07)', 'Tuindagen, Kasteel Beervelde, Park Van Beervelde, 2022 (6-8 mei)', 'Tentuinstelling, Cultuurcentrum Scharpoord, Knokke-Heist, 2022 (26-29 mei &amp; 4-6 juni)', 'Expo ‘De zomer van Wechel’, Kasteel Wechelderzande, Lille (Antwerpen), 2022 (weekends van 13/08 - 28/08, 13:00 - 18:00)', 'Tuindagen, Kasteel Beervelde, Park Van Beervelde, 2022 (7-9 oktober)']],
+  ['2021', ['Artbox Expo, Zurich, Zwitserland, 2021', 'Kunst in het dorp, ontmoetingscentrum Ter Loo, Bellingen, 2021', 'Zomer Expositie, De Maalderij, Zaffelare, 2021', 'Lak@rt Kunstroute, Laarne, 2021']],
+  ['2020', ['Zomer Expositie, De Maalderij, Zaffelare, 2020', 'Art Knokke Heist, Knokke, 2020']],
+  ['2019', ['Through Your Eyes, RHS Hampton Court Palace, Londen, 2019', 'Art Center Horus, Latem, 2019', 'Buiten Beeld, cultuurcentrum Scharpoord, Knokke-Heist, 2019', 'Beeldentuin Ravesteyn, Heenvliet (Rotterdam), 2019', 'Beeldenroute Lo-Reninge, Lo-Reninge, 2019', 'Expo Janot, Beersel, 2019', 'Lak@rt, Garmijnzaal, Brugge, 2019', 'Kunstenroute Lak@rt, Laarne, 2019'], im(by['through-your-eyes'].gallery[0].src), 'Through your eyes op het festival in Hampton Court'],
+  ['2018', ['Mystique Sphere, RHS Hampton Court Palace Londen, 2018'], by['mystique-sphere'].cover, 'Mystique Sphere in een weide'],
 ];
 function agenda() {
   const up = UPCOMING.length
     ? UPCOMING.map(([t, d, p, route, i]) => `<section class="pg-up">${i ? `<figure>${pic(i, t, '(max-width: 900px) 90vw, 46vw')}</figure>` : ''}<div><p class="pg-up-l">Binnenkort</p><h2>${t}</h2><p>${d}<br>${p}</p>${route ? `<a class="link" href="${route}" target="_blank" rel="noopener">Route ${ICON.arrow}</a>` : ''}</div></section>`).join('')
     : `<section class="pg-up is-empty"><figure>${pic(pg('will2'), 'Een bol in cortenstaal voor een huis, bij de tentoonstelling in Laarne', '(max-width: 900px) 90vw, 40vw')}</figure><div><p class="pg-up-l">Binnenkort</p><h2>Nieuwe data volgen</h2><p>Wil je ze als eerste weten? Schrijf je onderaan in op de nieuwsbrief.</p><a class="link" href="#nieuwsbrief">Naar de nieuwsbrief ${ICON.arrow}</a></div></section>`;
   return shell({
-    title: 'Agenda · Williams', active: 'agenda',
+    title: 'Evenementen - Williams Design', active: 'agenda',
     desc: 'Exposities en evenementen van William Roobrouck: van Venetië en Zürich tot Hampton Court in Londen en Knokke-Heist.',
     body: `<div class="pg pg-ag">
   ${crumbs([['Agenda']])}
   <h1>Agenda</h1>
   ${up}
-  ${YEARS.map(([y, t, i, alt], k) => `<section class="pg-year${i ? '' : ' no-img'}" id="jaar-${y}" role="tabpanel" aria-labelledby="tab-${y}"${k ? ' hidden' : ''}><p class="pg-yn" aria-hidden="true">${y}</p><p class="pg-ev">${t}</p>${i ? `<figure>${pic(i, alt, '(max-width: 900px) 70vw, 26vw')}</figure>` : ''}</section>`).join('')}
+  ${YEARS.map(([y, t, i, alt], k) => `<section class="pg-year${i ? '' : ' no-img'}" id="jaar-${y}" role="tabpanel" aria-labelledby="tab-${y}"${k ? ' hidden' : ''}><p class="pg-yn" aria-hidden="true">${y}</p><ul class="pg-ev">${t.map(x => `<li>${x}</li>`).join('')}</ul>${i ? `<figure>${pic(i, alt, '(max-width: 900px) 70vw, 26vw')}</figure>` : ''}</section>`).join('')}
   <div class="pg-years"><span>Jaar</span><div role="tablist" aria-label="Kies een jaar">${YEARS.map(([y], k) => `<button type="button" role="tab" id="tab-${y}" aria-controls="jaar-${y}" aria-selected="${!k}">${y}</button>`).join('')}</div></div>
+</div>`,
+  });
+}
+
+/* ---------- Privacy- en cookieverklaring: woordelijk van de oude site (scripts/legal.py) ---------- */
+function legal(slug, t) {
+  return shell({
+    title: `${t} - Williams Design`, desc: `${t} van Williams Design, William Roobrouck, Veldstraat 9, 9270 Laarne.`,
+    body: `<div class="pg pg-legal">
+  ${crumbs([[t]])}
+  <h1>${t}</h1>
+  <div class="pg-legal-txt">${fs.readFileSync(root + `data/legal/${slug}.html`, 'utf8')}</div>
 </div>`,
   });
 }
@@ -466,7 +516,7 @@ function contact() {
   const subj = [['werk', 'Een werk uit de collectie'], ['maat', 'Een beeld op maat'], ['event', 'Een evenement']];
   const fld = (id, label, type, extra = '', err = '') => `<label class="fld" for="${id}"><span>${label}</span><input id="${id}" name="${id}" type="${type}" ${extra}>${err ? `<em class="err" hidden>${err}</em>` : ''}</label>`;
   return shell({
-    title: 'Contact · Williams', active: 'contact',
+    title: 'Contact - Williams Design', active: 'contact',
     desc: 'Neem contact op met William Roobrouck voor een werk uit de collectie, een beeld op maat of een evenement. Atelier in Laarne.',
     body: `<div class="pg pg-ct">
   <section class="pg-ct-grid">
@@ -496,7 +546,7 @@ function contact() {
 }
 
 /* ---------- Schrijven ---------- */
-const KNOWN = /^\/(werk|portfolio\/[^/"]+|opdrachten|over-william|agenda|contact|cortenstaal-tuinkunst|abstracte-beelden-tuin|grote-tuinbeelden)\/$/;
+const KNOWN = /^\/(werk|portfolio\/[^/"]+|opdrachten|over-william|agenda|contact|privacy-policy|cookie-policy|cortenstaal-tuinkunst|abstracte-beelden-tuin|grote-tuinbeelden)\/$/;
 function write(rel, html) {
   if (/[\u2014\u2013]/.test(html)) console.warn('Let op: em/en-dash in', rel || 'home');
   const f = path.join(OUT, rel, 'index.html');
@@ -515,6 +565,8 @@ write('opdrachten', opdrachten());
 write('over-william', over());
 write('agenda', agenda());
 write('contact', contact());
+write('privacy-policy', legal('privacy-policy', 'Privacy Policy'));
+write('cookie-policy', legal('cookie-policy', 'Cookie Policy'));
 for (const d of ['assets/css', 'assets/js', 'assets/img', 'assets/video', 'assets/brand']) {
   fs.mkdirSync(path.dirname(OUT + d), { recursive: true });
   fs.symlinkSync(root + d, OUT + d);

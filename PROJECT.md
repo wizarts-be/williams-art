@@ -533,3 +533,11 @@ Jasper: "Je mag nu de andere pagina's ook invullen/afwerken." De structuurschets
 - **Contact:** gegevens naast het formulier (enkel frontend, verstuurt nog niets), atelierfoto eronder.
 
 **Open:** echte verzending van het formulier, data voor de agenda sinds 2023, foto's van afgewerkte werken (I-C, Endless Sphere, The Sun), teksten voor werken zonder verhaal, fotoselectie per werk (soms dubbel met de hoofdfoto), privacy- en cookiepagina, oude ongebruikte CSS uit ronde 2 opruimen.
+
+## 19. Teksten en metadata gelijkgetrokken met de oude site (14/12/2026)
+
+- **Woordelijk van de oude site:** de 3 SEO-pagina's (tekst, koppen, paginatitel, meta-beschrijving), Over William ("In het verleden" / "In het heden"), de agenda (één regel per event, met exacte data; 2024 komt van de oude homepage), de privacy- en cookieverklaring (`data/legal/`, opnieuw op te halen met `scripts/legal.py`).
+- **Paginatitels** volgen de oude site: "Pagina - Williams Design", ook "Homepage - Williams Design" en "Evenementen - Williams Design" voor Agenda.
+- **Bewust anders:** kortere teksten op Home en Contact (horen bij het nieuwe ontwerp); meta-beschrijvingen voor pagina's die er op de oude site geen hadden; H1 van de categoriepagina's = de menunaam (de oude H1 staat als eerste H2).
+- **Kleine correcties:** gedachtestreepjes vervangen door een dubbele punt, komma of koppelteken; "Mere" → "Meer", "Mystiqye" → "Mystique", "Divison" → "Division".
+- **Let op:** de cookieverklaring beschrijft nog de oude WordPress-site (WooCommerce, Hotjar, Google Analytics, reCAPTCHA). Vóór livegang herschrijven voor de nieuwe site.
