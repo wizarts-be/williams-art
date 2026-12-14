@@ -12,7 +12,7 @@ const slugify = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
 const TITLE_FIX = {
   'Divison': 'Division', 'Endless Sphere – NEW!': 'Endless Sphere', 'I – C – NEW!': 'I-C',
-  'Sphere': 'Welding Sphere', 'Modele Female': 'Modèle Female',
+  'Modele Female': 'Modèle Female', 'Mystique Men': 'Mystique Man',
   'Tomorrowland fantasy flame pillars': 'Fantasy Flame Pillars',
 };
 

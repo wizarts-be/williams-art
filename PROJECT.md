@@ -519,3 +519,17 @@ Jasper vond de opbouw van de eerste structuurschetsen niet goed. Wat weg moest: 
 - **Over William:** video, één grote zin, drie momenten.
 - **Agenda:** "Binnenkort", het jaar groot met een alinea en een foto, oudere jaren als cijfers.
 - **Contact:** gegevens naast het formulier.
+
+## 18. Pagina's afgewerkt (14/12/2026)
+
+Jasper: "Je mag nu de andere pagina's ook invullen/afwerken." De structuurschetsen zijn vervangen door echte pagina's met de opbouw uit §17, echte foto's en de teksten van de oude site (ingekort, zonder streepjes). `assets/css/midfi.css` is weg; de stijlen staan in `site.css` onder "Pagina's na de homepage".
+
+- **Werk:** alle 34 werken verspreid (liggende foto's breder dan staande), filter Alle / Cortenstaal / Abstract / Groot. Volgorde: recent naar oud. Het oude label "nieuw" (Endless Sphere, I-C) telt niet meer.
+- **Werkpagina:** hoofdfoto met titel, feiten, "Prijs op aanvraag" en "Neem contact op" (vult het formulier vooraf in). Verhaal als het er is, tot 12 foto's in een vrije galerij met lightbox, "In het atelier" en "Volgend werk".
+- **Categorie:** titel en sfeerbeeld, de werken verspreid, de SEO-tekst ingeklapt onder "Lees meer".
+- **Opdrachten:** Ring of Hope breed, drie voorbeelden (Proud voor Knokke-Heist, Tomorrowland, Fujirebio) en drie stappen.
+- **Over William:** de portretvideo, één zin, drie momenten (De Panne, Laarne, nu) en een korte tekst.
+- **Agenda:** "Binnenkort" (lege staat tot er data zijn; vul `UPCOMING` in `build.mjs`), het jaar groot met tekst en foto, oudere jaren als cijfers om te kiezen.
+- **Contact:** gegevens naast het formulier (enkel frontend, verstuurt nog niets), atelierfoto eronder.
+
+**Open:** echte verzending van het formulier, data voor de agenda sinds 2023, foto's van afgewerkte werken (I-C, Endless Sphere, The Sun), teksten voor werken zonder verhaal, fotoselectie per werk (soms dubbel met de hoofdfoto), privacy- en cookiepagina, oude ongebruikte CSS uit ronde 2 opruimen.

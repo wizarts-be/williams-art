@@ -40,41 +40,90 @@
     closeMenus();
     if (open) { body.classList.add('menu-open'); burger.setAttribute('aria-expanded', 'true'); if (innerWidth <= 900) lenis && lenis.stop(); }
   });
-  werkBtn.addEventListener('click', () => {
+  /* Desktop: Werk klapt open als paneel onder de knop, over de pagina heen. Mobiel: volledig scherm binnen het menu. */
+  const closeSub = () => { sub.hidden = true; werkBtn.setAttribute('aria-expanded', 'false'); };
+  werkBtn.addEventListener('click', e => {
+    e.stopPropagation();
     const open = sub.hidden; sub.hidden = !open; werkBtn.setAttribute('aria-expanded', open);
-    lenis && (open ? lenis.stop() : (innerWidth > 900 && lenis.start()));
+    if (innerWidth > 900) { if (open) sub.style.setProperty('--sub-x', Math.max(8, werkBtn.getBoundingClientRect().left - 22) + 'px'); }
+    else lenis && (open ? lenis.stop() : lenis.start());
   });
+  document.addEventListener('click', e => { if (innerWidth > 900 && !sub.hidden && !sub.contains(e.target)) closeSub(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sub.hidden) { closeSub(); werkBtn.focus(); } });
+  addEventListener('resize', () => { if (innerWidth > 900 && !sub.hidden) closeSub(); });
   sub.addEventListener('click', e => { if (e.target.tagName === 'A') closeMenus(); });
   $('.lang-b').addEventListener('click', e => { e.stopPropagation(); const o = lang.classList.toggle('open'); $('.lang-b').setAttribute('aria-expanded', o); });
   $$('.lang li a').forEach(el => el.addEventListener('click', () => { $('.lang-cur').textContent = el.dataset.short; $$('.lang li a').forEach(o => o.toggleAttribute('aria-current', o === el)); lang.classList.toggle('open', false); }));
   document.addEventListener('click', e => { if (!lang.contains(e.target)) lang.classList.toggle('open', false); });
 
   /* ---------- Intro: het woordmerk bouwt op ---------- */
-  const letters = $$('.hm-word span');
-  if (letters.length && hasG) {
+  const logo = $('.hm-word img');
+  if (logo && hasG) {
     const first = !store.get('intro'); store.set('intro', 1);
     gsap.timeline({ defaults: { ease: 'expo.out' } })
-      .from(letters, { yPercent: 105, duration: first ? 1.5 : 1, stagger: first ? .07 : .03, delay: first ? .2 : 0 })
+      .fromTo(logo, { clipPath: 'inset(0 100% 0 0)', x: -24 }, { clipPath: 'inset(0 0% 0 0)', x: 0, duration: first ? 1.6 : 1, delay: first ? .2 : 0, ease: 'expo.inOut' })
       .from('.strip .st-cell', { y: 60, opacity: 0, duration: 1.4, stagger: .05 }, '-=1.1');
   }
 
-  /* ---------- Fotostrook: drijft, reageert op scrollsnelheid, pauze onder de muis ---------- */
+  /* ---------- Fotostrook: drijft in eigen tempo, reageert op scrollsnelheid, pauze onder de muis.
+     Wie sneller wil: slepen, horizontaal swipen (trackpad/touch) of de pijlen. Daarna zakt het terug naar het rustige tempo. ---------- */
   $$('.strip').forEach(strip => {
     const track = $('.st-track', strip);
-    let x = 0, half = 0, hover = false, visible = false, speed = 0;
+    let x = 0, half = 0, hover = false, visible = false, speed = 0, hold = 0;
+    let drag = null, moved = 0;
     const measure = () => { half = track.scrollWidth / 2; };
     measure(); new ResizeObserver(measure).observe(track);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(strip);
     strip.addEventListener('mouseenter', () => hover = true);
     strip.addEventListener('mouseleave', () => hover = false);
-    if (reduce) return;
+    const wrap = () => { if (half) { while (x <= -half) x += half; while (x > 0) x -= half; } };
+    const paint = () => { wrap(); track.style.transform = `translate3d(${x}px,0,0)`; };
+
+    /* Slepen / swipen */
+    strip.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('.st-nav')) return;
+      drag = { id: e.pointerId, x: e.clientX, last: e.clientX, t: performance.now(), v: 0, cap: false }; moved = 0;
+    });
+    strip.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.last, now = performance.now();
+      moved += Math.abs(dx);
+      if (!drag.cap && moved > 6) { drag.cap = true; strip.setPointerCapture(e.pointerId); strip.classList.add('is-drag'); }
+      if (!drag.cap) return;
+      x += dx; paint();
+      drag.v = dx / Math.max(1, now - drag.t) * 16.7; drag.last = e.clientX; drag.t = now;
+    });
+    const end = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (drag.cap) speed = -drag.v; /* worp: loopt uit en zakt terug naar het tempo */
+      drag = null; strip.classList.remove('is-drag');
+    };
+    strip.addEventListener('pointerup', end); strip.addEventListener('pointercancel', end);
+    strip.addEventListener('click', e => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } moved = 0; }, true);
+
+    /* Horizontaal scrollen op trackpad of shift+wiel */
+    strip.addEventListener('wheel', e => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+      if (!dx) return;
+      e.preventDefault(); x -= dx; speed = 0; paint();
+    }, { passive: false });
+
+    /* Pijlen: klik = een duw, ingedrukt houden = doorspoelen */
+    $$('.st-b', strip).forEach(btn => {
+      const dir = +btn.dataset.dir;
+      btn.addEventListener('pointerdown', () => { hold = dir; });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => btn.addEventListener(t, () => { hold = 0; }));
+      btn.addEventListener('click', () => { if (reduce) { x -= dir * $('.st-cell', strip).offsetWidth; paint(); } else speed += dir * 16; });
+    });
+
+    if (reduce) return; /* geen drift, maar slepen, swipen en pijlen werken wel */
     const tick = () => {
       if (visible && half) {
-        const target = (hover ? 0 : 0.45) + velocity / 500;
-        speed += (target - speed) * 0.08;
-        x -= speed;
-        if (x <= -half) x += half; if (x > 0) x -= half;
-        track.style.transform = `translate3d(${x}px,0,0)`;
+        const target = hold ? hold * 14 : (hover ? 0 : 0.45) + velocity / 500;
+        if (!drag || !drag.cap) {
+          speed += (target - speed) * (hold ? 0.12 : 0.05);
+          x -= speed; paint();
+        }
       }
       velocity *= 0.92;
       requestAnimationFrame(tick);
@@ -107,25 +156,45 @@
 
   /* ---------- Reveals en parallax: enkel waar het de volgorde vertelt ---------- */
   if (hasG) {
-    $$('.sc-item, .pr-step, .moments li, .wp-body > *, .rel-g .tile, .tl li, .cs-steps li, .ow-row li').forEach(el => {
+    $$('.sc-item, .pr-step, .moments li, .pg-sw, .pg-story, .pg-how li, .pg-quote, .pg-ov-txt, .pg-next').forEach(el => {
       el.classList.add('rv');
       ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => gsap.to(el, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out' }) });
     });
-    $$('.sct, .gw, .ct-cell, .rf-i, .wh-grid figure').forEach(el => {
+    $$('.sct, .gw, .ct-cell, .rf-i, .wh-grid figure, .pg-g, .pg-case-i, .pg-moments figure, .pg-cat-img, .pg-up figure, .pg-year figure').forEach(el => {
       gsap.fromTo(el, { clipPath: 'inset(12% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
     });
     $$('.sct').forEach(el => gsap.to(el, { yPercent: -(parseFloat(el.dataset.speed) || .2) * 40, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } }));
-    $$('.sc-img img, .wp-cover img').forEach(img => gsap.fromTo(img, { scale: 1.1 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: img, start: 'top bottom', end: 'bottom top', scrub: true } }));
-    $$('.ph h1, .wi-head h1, .wp-head h1').forEach(h => {
+    $$('.sc-img img, .pg-op-img img, .pg-ct-img img').forEach(img => gsap.fromTo(img, { scale: 1.1 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: img, start: 'top bottom', end: 'bottom top', scrub: true } }));
+    $$('.pg h1').forEach(h => {
       const words = h.textContent.trim().split(/\s+/);
-      h.innerHTML = words.map(w => `<span style="display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em"><span style="display:inline-block">${w}</span></span>`).join(' ');
-      gsap.from($$('span > span', h), { yPercent: 108, duration: 1.2, ease: 'expo.out', stagger: .07, delay: .05 });
+      h.innerHTML = words.map(w => `<span style="display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.25em;margin-bottom:-.25em"><span style="display:inline-block">${w}</span></span>`).join(' ');
+      /* Ruimte onder elk woord zodat g, j, p en y niet afgesneden worden; na de animatie valt de afsnijding helemaal weg */
+      gsap.from($$('span > span', h), { yPercent: 108, duration: 1.2, ease: 'expo.out', stagger: .07, delay: .05, onComplete: () => $$(':scope > span', h).forEach(s => s.style.overflow = 'visible') });
     });
     const fw = $('.ft-word');
     if (fw) gsap.fromTo(fw, { yPercent: 30 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.ft', start: 'top bottom', end: 'bottom bottom', scrub: true } });
   }
 
-  /* ---------- Werk: filter en weergave ---------- */
+  /* ---------- Werk: filter. Dezelfde spreiding als spreadStyle() in build.mjs ---------- */
+  const spreadEl = $('.pg-werk .pg-spread');
+  if (spreadEl) {
+    const SPREAD = [[1, 0], [8, 1], [3, 2], [9, 0], [1, 3], [6, 1]];
+    const items = $$('.pg-sw', spreadEl);
+    const relayout = () => items.filter(el => !el.classList.contains('is-out')).forEach((el, k) => {
+      const [start, drop] = SPREAD[k % SPREAD.length];
+      const span = el.dataset.wide === '1' ? 5 : (k % 2 ? 3 : 4);
+      el.style.gridColumn = `${Math.min(start, 13 - span)}/span ${span}`; el.style.setProperty('--drop', drop);
+    });
+    $$('[data-f]').forEach(b => b.addEventListener('click', () => {
+      const f = b.dataset.f;
+      $$('[data-f]').forEach(o => o.setAttribute('aria-pressed', o === b));
+      items.forEach(el => el.classList.toggle('is-out', f !== 'alle' && !el.dataset.cats.split(' ').includes(f)));
+      relayout(); hasG && ScrollTrigger.refresh();
+      if (hasG) gsap.fromTo(items.filter(el => !el.classList.contains('is-out')), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .9, stagger: .03, ease: 'expo.out' });
+    }));
+  }
+
+  /* ---------- Werk: filter en weergave (oude wand, niet meer in gebruik) ---------- */
   const wall = $('.wall'), lineup = $('.lineup');
   if (wall) {
     let filter = 'alle';
@@ -183,6 +252,7 @@
   $$('.zoom').forEach(b => b.addEventListener('click', () => { set = $$('.zoom'); lastFocus = b; lb.hidden = false; lenis && lenis.stop(); show(set.indexOf(b)); $('.lb-x').focus(); }));
   const closeLb = () => { lb.hidden = true; lenis && lenis.start(); lastFocus && lastFocus.focus(); };
   $('.lb-x').addEventListener('click', closeLb);
+  $$('[data-open-gal]').forEach(b => b.addEventListener('click', () => $('.pg-gal .zoom').click()));
   $('.lb-p').addEventListener('click', () => show(idx - 1));
   $('.lb-n').addEventListener('click', () => show(idx + 1));
   addEventListener('keydown', e => {
@@ -204,10 +274,12 @@
   if (cf) {
     const q = new URLSearchParams(location.search).get('onderwerp');
     if (q) { const r = $(`input[name=o][value="${q}"]`, cf); if (r) r.checked = true; }
+    const werk = new URLSearchParams(location.search).get('werk');
+    if (werk) $('#bericht', cf).value = `Ik heb interesse in ${werk}.\n\n`;
     cf.addEventListener('submit', e => {
       e.preventDefault();
       let ok = true;
-      $$('input[required]', cf).forEach(i => {
+      $$('input[required], textarea[required]', cf).forEach(i => {
         const bad = !i.checkValidity(); const err = i.parentElement.querySelector('.err');
         if (err) err.hidden = !bad; i.setAttribute('aria-invalid', bad); if (bad) ok = false;
       });

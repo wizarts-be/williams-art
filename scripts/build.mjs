@@ -8,8 +8,8 @@ const OUT = root + 'dist/';
 // Basispad: '/' lokaal, '/williams-art/' op GitHub Pages (BASE=/williams-art/ node scripts/build.mjs)
 const BASE = process.env.BASE || '/';
 const works = JSON.parse(fs.readFileSync(root + 'data/works.json', 'utf8'));
-// Volgorde: nieuw eerst, dan recent naar oud, werken zonder jaar achteraan
-works.sort((a, b) => (b.isNew - a.isNew) || ((+b.year || 0) - (+a.year || 0)));
+// Volgorde: recent naar oud, werken zonder jaar achteraan. ("Nieuw" van de oude site gold voor 2025 en telt niet meer.)
+works.sort((a, b) => (+b.year || 0) - (+a.year || 0));
 const by = Object.fromEntries(works.map(w => [w.slug, w]));
 
 /* ---------- Feiten per werk (enkel uit de oude site) ---------- */
@@ -71,7 +71,7 @@ function shell({ title, desc, body, active = '', bodyClass = '' }) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Tenor+Sans&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
-<link rel="stylesheet" href="/assets/css/site.css">${bodyClass === 'is-mf' ? '\n<link rel="stylesheet" href="/assets/css/midfi.css">\n<meta name="robots" content="noindex">' : ''}
+<link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body class="${bodyClass}">
 <a class="skip" href="#main">Naar de inhoud</a>
@@ -86,11 +86,11 @@ function shell({ title, desc, body, active = '', bodyClass = '' }) {
     </nav>
   </div>
   <div class="hd-r">
-    <a href="/" class="mark-sm" aria-label="Williams, naar de startpagina">williams</a>
+    <a href="/" class="mark-sm" aria-label="Williams, naar de startpagina"><img src="/assets/brand/williams-black.svg" width="1649" height="319" alt="" aria-hidden="true"></a>
   </div>
 </header>
 <div class="sub" id="sub" hidden>
-  ${sub.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}
+  ${sub.map(([h, t, n]) => `<a href="${h}">${t} <span>${n}</span></a>`).join('')}
 </div>
 <main id="main">
 ${body}
@@ -138,13 +138,13 @@ function footer() {
       <a href="/werk/">Werk</a>${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}
       ${Object.entries(CATS).map(([k, c]) => `<a href="/${k}/" class="mute">${c.t}</a>`).join('')}
     </nav>
-    <form class="ft-nl nl-f2">
+    <form class="ft-nl nl-f2" id="nieuwsbrief">
       <label for="ft-e">Nieuwsbrief: nieuw werk en exposities, een paar keer per jaar.</label>
       <div><input id="ft-e" type="email" required placeholder="naam@domein.be" autocomplete="email"><button>Inschrijven</button></div>
       <p class="nl-ok" hidden>Bedankt, je staat op de lijst.</p>
     </form>
   </div>
-  <div class="ft-word" aria-hidden="true">williams</div>
+  <div class="ft-word" aria-hidden="true"><img src="/assets/brand/williams-black.svg" width="1649" height="319" alt="" loading="lazy"></div>
   <div class="ft-base"><span>The Love story of art &amp; craft</span><span>BE 0771 792 178</span><span><a href="/privacy-policy/">Privacy</a>  <a href="/cookie-policy/">Cookies</a></span><span><a href="https://wizarts.be" target="_blank" rel="noopener">Website door Wizarts</a></span></div>
 </footer>`;
 }
@@ -169,7 +169,7 @@ function strip(slugs) {
   const heights = [74, 56, 88, 62, 80, 50, 70, 92, 60];
   const aligns = ['start', 'end', 'center', 'start', 'end', 'center'];
   const tiles = slugs.map((s, k) => `<div class="st-cell" style="--sh:${heights[k % heights.length]}%;align-self:${aligns[k % aligns.length]}">${tile(by[s], { sizes: '(max-width: 800px) 60vw, 26vw' })}</div>`).join('');
-  return `<section class="strip" aria-label="Werken in beweging"><div class="st-track">${tiles}${tiles.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ')}</div></section>`;
+  return `<section class="strip" aria-label="Werken in beweging"><div class="st-track">${tiles}${tiles.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ')}</div><div class="st-nav"><button type="button" class="st-b" data-dir="-1" aria-label="Terug in de strook">←</button><button type="button" class="st-b" data-dir="1" aria-label="Verder in de strook">→</button></div></section>`;
 }
 const SCALE = [
   ['proud', 900, '9 m', 'Proud', 'Gemaakt voor de triënnale van Knokke-Heist. De stad kocht het werk voor de rotonde aan de Heistlaan: negen meter hoog, drie en een halve ton cortenstaal.'],
@@ -200,7 +200,7 @@ function home() {
 
   const body = `
 <section class="hero">
-  <h1 class="hero-mark" aria-label="williams"><span class="hm-word">${'williams'.split('').map(c => `<span>${c}</span>`).join('')}</span></h1>
+  <h1 class="hero-mark"><span class="hm-word"><img src="/assets/brand/williams-black.svg" width="1649" height="319" alt="Williams" fetchpriority="high"></span></h1>
 </section>
 ${strip(STRIP)}
 <section class="scale" aria-labelledby="sc-t">
@@ -229,94 +229,270 @@ ${strip(STRIP)}
   return shell({ title: 'Williams · beelden van William Roobrouck', desc: 'Beelden in cortenstaal, staal, brons, licht en vuur van William Roobrouck, gemaakt in zijn atelier in Laarne. Werk uit de collectie of op maat.', body, bodyClass: 'is-home' });
 }
 
-/* ---------- MIDFI: structuurschetsen van de andere pagina's ----------
-   Grijze vlakken, weinig tekst, elke pagina een eigen compositie. Geen lijsten met lijntjes. */
-const mfBox = (label, ratio = '4/3', cls = '') => `<div class="mf-box ${cls}" style="aspect-ratio:${ratio}"><span>${esc(label)}</span></div>`;
-const mfPage = (title, body, active) => shell({ title: `${title} · Williams (structuurschets)`, desc: `Structuurschets van de pagina ${title}.`, body: `<div class="mf">${body}</div><p class="mf-tag">Structuurschets</p>`, active, bodyClass: 'is-mf' });
-const mfWork = (w, cls = '') => `<a class="mf-w ${cls}" href="${workUrl(w)}">${mfBox(w.title, `${w.cover.w}/${w.cover.h}`)}<span class="mf-cap"><b>${esc(w.title)}</b>${esc(w.year || '')}</span></a>`;
-// Ritme voor verspreide werken: begin-kolom en breedte op 12 kolommen
-const SCAT = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
+/* ---------- Pagina's na de homepage (opbouw goedgekeurd in PROJECT.md §17) ----------
+   Elke pagina een eigen compositie. Geen lijsten met lijntjes, geen split-headers, enkel echte foto's. */
+const IMGS = {};
+works.forEach(w => [w.cover, ...w.gallery, ...w.makingOf].forEach(i => { if (i) IMGS[i.src] = i; }));
+const im = src => IMGS[src] || { src, w: 1800, h: 1350 };
+const PAG = { IMG_1043: [1800, 1350], equilibre_01: [1800, 1350], mystique_men_22: [1800, 1350], will1: [1800, 2213], will2: [1800, 1983], will4: [1800, 2319], will5: [1800, 2338] };
+const pg = n => ({ src: `paginas/${n}`, w: PAG[n][0], h: PAG[n][1] });
+const isWide = i => i.w / i.h > 1.05;
+// Dubbele foto's per werk (gemaakt door scripts/dupes.py)
+const DUPES = fs.existsSync(root + 'data/dupes.json') ? JSON.parse(fs.readFileSync(root + 'data/dupes.json', 'utf8')) : {};
+const SITE = 'https://williams-art-design.com';
+// Broodkruimels: zichtbaar pad plus BreadcrumbList voor zoekmachines. trail = [[titel, url], ...], laatste zonder url
+function crumbs(trail) {
+  trail = [['Home', '/'], ...trail];
+  const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([t, u], k) => ({ '@type': 'ListItem', position: k + 1, name: t, ...(u ? { item: SITE + u } : {}) })) };
+  return `<nav class="crumbs" aria-label="Kruimelpad"><ol>${trail.map(([t, u]) => `<li>${u ? `<a href="${u}">${esc(t)}</a>` : `<span aria-current="page">${esc(t)}</span>`}</li>`).join('')}</ol></nav>
+<script type="application/ld+json">${JSON.stringify(ld)}</script>`;
+}
+const contactUrl = (o, werk) => `/contact/?onderwerp=${o}${werk ? `&werk=${encodeURIComponent(werk)}` : ''}`;
+const ctaBtn = (href = '/contact/') => `<a class="btn" href="${href}">${CONTACT_LABEL} ${ICON.arrow}</a>`;
 
-function mfWerk() {
-  return mfPage('Werk', `
-  <header class="mf-head"><h1>Werk</h1><p class="mf-filter"><b>Alle</b> <span>Cortenstaal</span> <span>Abstract</span> <span>Groot</span></p></header>
-  <div class="mf-scatter">${works.map((w, i) => mfWork(w, SCAT[i % SCAT.length])).join('')}</div>`, 'werk');
+/* Verspreide werken: liggende foto's krijgen 5 kolommen, staande 3 of 4.
+   Links en rechts wisselen af, met een ander verloop per positie. Dezelfde regel staat in site.js (filter). */
+const SPREAD = [[1, 0], [8, 1], [3, 2], [9, 0], [1, 3], [6, 1]];
+function spreadStyle(i, k) {
+  const [start, drop] = SPREAD[k % SPREAD.length];
+  const span = isWide(i) ? 5 : (k % 2 ? 3 : 4);
+  return `grid-column:${Math.min(start, 13 - span)}/span ${span};--drop:${drop}`;
+}
+function spread(list, cls = '') {
+  return `<div class="pg-spread ${cls}">${list.map((w, k) => `<div class="pg-sw" data-cats="${w.categories.join(' ')}" data-wide="${isWide(w.cover) ? 1 : 0}" style="${spreadStyle(w.cover, k)}">${tile(w, { sizes: '(max-width: 900px) 90vw, 40vw' })}</div>`).join('')}</div>`;
 }
 
-function mfWerkpagina(w, i) {
+/* ---------- Werk ---------- */
+function werk() {
+  const filters = [['alle', 'Alle', works.length], ...Object.entries(CATS).map(([k, c]) => [k, c.short, works.filter(w => w.categories.includes(k)).length])];
+  return shell({
+    title: 'Werk · Williams', active: 'werk',
+    desc: 'Alle beelden van William Roobrouck: cortenstaal, staal, brons, licht en vuur. Uit de collectie of op maat gemaakt in zijn atelier in Laarne.',
+    body: `<div class="pg pg-werk">
+  ${crumbs([['Werk']])}
+  <header class="pg-wh"><h1>Werk</h1>
+    <div class="pg-filter" role="group" aria-label="Toon werken">${filters.map(([k, t, n], i) => `<button type="button" data-f="${k}" aria-pressed="${!i}">${t} <span>${n}</span></button>`).join('')}</div>
+  </header>
+  ${spread(works)}
+</div>`,
+  });
+}
+
+/* ---------- Werkpagina ---------- */
+function werkpagina(w, i) {
   const next = works[(i + 1) % works.length];
   const spec = SPECS[w.slug];
-  const facts = [...(spec ? spec.rows.slice(0, 2).map(r => r[1]) : []), 'Prijs op aanvraag'];
-  return mfPage(w.title, `
-  <section class="mf-wp">
-    <div class="mf-wp-img">${mfBox('Hoofdbeeld', `${w.cover.w}/${w.cover.h}`)}</div>
-    <div class="mf-wp-info">
-      <a class="mf-back" href="/werk/">Alle werken</a>
+  const rows = [...(spec ? spec.rows : w.specLines.map(l => { const [a, ...b] = String(l).split(':'); return b.length ? [a.trim(), b.join(':').trim()] : ['', a]; }))];
+  if (w.year) rows.unshift(['Jaar', w.year]);
+  if (w.material && !rows.some(([k]) => k === 'Materiaal')) rows.push(['Materiaal', w.material.replace(/\s*\(ArcelorMittal\)/, '')]);
+  if (w.locations.length && !rows.some(([k]) => k === 'Te zien')) rows.push(['Te zien', w.locations.join(', ')]);
+  // Galerij: geen dubbels, hoogstens 6 foto's in beeld en één over de volle breedte. De rest zit in de lightbox.
+  const skip = new Set([w.cover.src, ...(DUPES[w.slug] || [])]);
+  const gal = w.gallery.filter(g => !skip.has(g.src));
+  const shown = gal.slice(0, 6), rest = gal.slice(6);
+  const RHYTHM = ['g-l', 'g-r', 'g-c'];
+  const galHtml = shown.map((g, k) => {
+    const cls = k === 0 && isWide(g) ? 'g-full' : RHYTHM[(k - (isWide(shown[0]) ? 1 : 0) + 3) % 3];
+    return `<figure class="pg-g ${cls}"><button class="zoom" style="--ar:${ar(g)}" data-full="${IMG}${g.src}-1800.webp" data-cap="${esc(w.title)}" aria-label="${esc(w.title)}, groter bekijken">${pic(g, w.title, cls === 'g-full' ? '(max-width: 900px) 100vw, 92vw' : '(max-width: 900px) 100vw, 46vw')}</button></figure>`;
+  }).join('') + (rest.length ? `<div hidden>${rest.map(g => `<button class="zoom" data-full="${IMG}${g.src}-1800.webp" data-cap="${esc(w.title)}" tabindex="-1" aria-hidden="true"></button>`).join('')}</div>
+    <p class="pg-all"><button type="button" class="link" data-open-gal>Alle ${gal.length} foto's bekijken ${ICON.arrow}</button></p>` : '');
+  const cat = w.categories[0];
+  const mk = w.makingOf.map(m => `<button class="zoom mk-i" style="--ar:${ar(m)}" data-full="${IMG}${m.src}-1800.webp" data-cap="${esc(w.title)} in het atelier" aria-label="${esc(w.title)} in het atelier, groter bekijken">${pic(m, `${w.title} in het atelier`, '(max-width: 900px) 70vw, 30vw')}</button>`).join('');
+  return shell({
+    title: `${w.title} · Williams`, active: 'werk',
+    desc: `${w.title}${w.year ? ` (${w.year})` : ''}, een beeld van William Roobrouck. ${w.story[0] ? w.story[0].slice(0, 110) : 'Handgemaakt in zijn atelier in Laarne.'}`.slice(0, 158),
+    body: `<article class="pg pg-wp">
+  ${crumbs([['Werk', '/werk/'], ...(cat ? [[CATS[cat].t, `/${cat}/`]] : []), [w.title]])}
+  <section class="pg-wp-top${isWide(w.cover) ? '' : ' is-tall'}">
+    <button class="zoom pg-wp-img" style="--ar:${ar(w.cover)}" data-full="${IMG}${w.cover.src}-1800.webp" data-cap="${esc(w.title)}" aria-label="${esc(w.title)}, groter bekijken">${pic(w.cover, w.title, '(max-width: 900px) 100vw, 62vw', '', true)}</button>
+    <div class="pg-wp-info">
       <h1>${esc(w.title)}</h1>
-      <p class="mf-meta">${esc([w.year, w.material && w.material.split(',')[0]].filter(Boolean).join(', ') || 'Uniek werk')}</p>
-      <p class="mf-facts">${facts.map(esc).join('<br>')}</p>
-      <a class="mf-btn" href="/contact/">Interesse in dit werk?</a>
+      ${rows.length ? `<dl class="pg-facts">${rows.map(([k, v]) => `<div>${k ? `<dt>${esc(k)}</dt>` : ''}<dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+      <p class="pg-price">Prijs op aanvraag</p>
+      ${ctaBtn(contactUrl('werk', w.title))}
     </div>
   </section>
-  <p class="mf-story">${w.story.length ? 'Het verhaal van het werk, in een paar zinnen.' : 'Een paar zinnen over het werk.'}</p>
-  <section class="mf-gal">
-    ${mfBox('Beeld', '16/9', 'g-full')}
-    ${mfBox('Beeld', '4/5', 'g-l')}
-    ${mfBox('Detail', '1/1', 'g-r')}
-    ${mfBox('Beeld', '3/2', 'g-c')}
+  ${w.story.length ? `<div class="pg-story">${w.story.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
+  ${galHtml ? `<section class="pg-gal" aria-label="Beelden van ${esc(w.title)}">${galHtml}</section>` : ''}
+  ${mk ? `<section class="pg-mk" aria-labelledby="mk-t"><h2 id="mk-t">In het atelier</h2><div class="mk-row">${mk}</div></section>` : ''}
+  <p class="pg-backs"><a class="back" href="/werk/">${ICON.back} Alle werken</a>${cat ? `<a class="back" href="/${cat}/">${ICON.back} ${esc(CATS[cat].t)}</a>` : ''}</p>
+  <a class="pg-next" href="${workUrl(next)}"><span>Volgend werk</span><b>${esc(next.title)}</b><span class="pg-next-i">${pic(next.cover, next.title, '(max-width: 900px) 40vw, 22vw')}</span></a>
+</article>`,
+  });
+}
+
+/* ---------- Categoriepagina's ---------- */
+const CAT_PAGE = {
+  'cortenstaal-tuinkunst': {
+    title: 'Tuinkunst in cortenstaal · Williams', img: pg('IMG_1043'), alt: 'Twee bollen in cortenstaal op een terras',
+    desc: 'Tuinbeelden in cortenstaal van William Roobrouck: handgemaakt, weerbestendig en onderhoudsvrij. Uit de collectie of op maat.',
+    lead: 'Warm, roestbruin en onderhoudsvrij. Cortenstaal leeft mee met de seizoenen.', more: 'Lees meer over cortenstaal',
+    text: [
+      ['Wat is cortenstaal?', ['Cortenstaal, ook wel weervast staal genoemd, beschermt zichzelf. Buiten vormt zich een dichte roestlaag, de patina. Die laag sluit het materiaal af, zodat het staal niet verder doorroest.', 'De aardse, oranjebruine tinten lichten op in de avondzon en passen bij herfstkleuren, hout en het groen in de tuin.']],
+      ['Onderhoudsvrij', ['Je hoeft het beeld niet te lakken of schoon te maken, en in de winter blijft het gewoon buiten staan. Cortenstaal leeft mee met de seizoenen en wordt met de jaren mooier.']],
+      ['Hoe het gemaakt wordt', ['Alles begint met een schets. Daarna worden de zware stalen platen op maat uitgesneden, gewalst of geplooid en naadloos aan elkaar gelast. William doet alles zelf, in zijn eigen atelier.', 'Het beeld verlaat het atelier vaak nog donkergrijs. Buiten doet de natuur de rest en krijgt het zijn warme, roestbruine kleur.']],
+      ['Op maat', ['Heb je een bijzondere plek in de tuin of zoek je een beeld met specifieke afmetingen? William denkt mee over de verhoudingen, het licht en de plaatsing, van het eerste idee tot de installatie.']],
+    ],
+  },
+  'abstracte-beelden-tuin': {
+    title: 'Abstracte beelden voor je tuin · Williams', img: pg('equilibre_01'), alt: 'Equilibre, een halve maan in cortenstaal in een tuin',
+    desc: 'Abstracte tuinbeelden in cortenstaal en brons van William Roobrouck. Handgemaakt, uit de collectie of op maat voor jouw tuin.',
+    lead: 'Vorm, lijn en licht in plaats van een herkenbare figuur.', more: 'Lees meer over abstracte tuinbeelden',
+    text: [
+      ['Waarom abstract?', ['Een abstract werk toont geen figuur of dier, maar draait om vormen, lijnen en verhoudingen. Bij William zijn dat geometrische elementen of zachte, vloeiende curven.', 'Buiten en op groot formaat komt abstracte kunst het best tot zijn recht, door het contrast tussen de groei van planten en bomen en de strakke lijnen van het werk.']],
+      ['Cortenstaal', ['Cortenstaal krijgt na verloop van tijd een warme, roestbruine laag die het materiaal beschermt. Zo is het beeld weerbestendig en onderhoudsvrij, en de aardse tinten passen bij het groen van de tuin.']],
+      ['Brons', ['Brons is klassiek en oersterk en gaat generaties mee. Buiten krijgt het een patina die het beeld nog meer karakter geeft, in een moderne en in een klassieke tuin.']],
+      ['Voor jouw tuin', ['Of je nu een stadstuin hebt of een landschapstuin: je kiest een bestaand ontwerp of laat een beeld op maat maken. William denkt mee over de verhoudingen en de beste plek.']],
+    ],
+  },
+  'grote-tuinbeelden': {
+    title: 'Grote tuinbeelden · Williams', img: im(by['through-your-eyes'].cover.src), alt: 'Through your eyes, een groot hoofd in cortenstaal in een tuin',
+    desc: 'Grote tuinbeelden en monumentaal werk van William Roobrouck, tot negen meter hoog. Van ontwerp tot plaatsing.',
+    lead: 'Werk dat je van ver ziet en van dichtbij overrompelt.', more: 'Lees meer over grote tuinbeelden',
+    text: [
+      ['Vakmanschap op grote schaal', ['Een groot beeld is geen uitvergroot schaalmodel. Hoe groter het werk, hoe belangrijker de constructie, het zwaartepunt en de windbelasting.', 'William last, walst en plooit zware platen cortenstaal en brons zelf in zijn atelier. Elk werk is veilig gebouwd en gaat generaties mee.']],
+      ['Van ontwerp tot plaatsing', ['Eerst kijken we samen naar de plek, de verhoudingen en de ondergrond. Waar nodig zorgt William voor de fundering, zoals een betonpoer, zodat het beeld waterpas en stormvast staat. Daarna wordt het met de juiste machines op zijn plek gehesen en verankerd.']],
+      ['De impact van grootte', ['Een groot beeld trekt je blik diep de tuin in en geeft de ruimte houvast. Van dichtbij verandert de schaal je perspectief.']],
+      ['Op maat', ['Vind je in de collectie niet de juiste maat? Samen bepalen jullie de hoogte, de breedte, het materiaal en de vorm.']],
+    ],
+  },
+};
+function categorie(key) {
+  const c = CATS[key], p = CAT_PAGE[key], list = works.filter(w => w.categories.includes(key));
+  return shell({
+    title: p.title, desc: p.desc, active: 'werk',
+    body: `<div class="pg pg-cat">
+  <section class="pg-cat-top">
+    <div class="pg-cat-t">${crumbs([['Werk', '/werk/'], [c.t]])}<h1>${esc(c.t)}</h1><p class="lead">${p.lead}</p></div>
+    <figure class="pg-cat-img">${pic(p.img, p.alt, '(max-width: 900px) 90vw, 34vw', '', true)}</figure>
   </section>
-  ${w.makingOf.length ? `<section class="mf-strip"><h2>In het atelier</h2><div>${Array.from({ length: Math.min(5, w.makingOf.length + 1) }, () => mfBox('Atelier', '3/4')).join('')}</div></section>` : ''}
-  <a class="mf-next" href="${workUrl(next)}"><span>Volgend werk</span><b>${esc(next.title)}</b>${mfBox('', `${next.cover.w}/${next.cover.h}`)}</a>`, 'werk');
+  ${spread(list)}
+  <details class="pg-more"><summary>${p.more}</summary><div>${p.text.map(([h, ps]) => `<h2>${h}</h2>${ps.map(t => `<p>${t}</p>`).join('')}`).join('')}</div></details>
+  <div class="pg-end">${ctaBtn(contactUrl('maat'))}</div>
+</div>`,
+  });
 }
 
-const CAT_LINE = { 'cortenstaal-tuinkunst': 'Warm, roestbruin en onderhoudsvrij. Cortenstaal leeft mee met de seizoenen.', 'abstracte-beelden-tuin': 'Vorm, lijn en licht in plaats van een herkenbare figuur.', 'grote-tuinbeelden': 'Werk dat je van ver ziet en van dichtbij overrompelt.' };
-function mfCategorie(key) {
-  const c = CATS[key], list = works.filter(w => w.categories.includes(key));
-  return mfPage(c.t, `
-  <section class="mf-cat">
-    <div class="mf-cat-t"><a class="mf-back" href="/werk/">Alle werken</a><h1>${esc(c.t)}</h1><p class="mf-lead">${CAT_LINE[key]}</p></div>
-    <div class="mf-cat-img">${mfBox('Sfeerbeeld van een werk in een tuin', '4/5')}</div>
+/* ---------- Opdrachten ---------- */
+function opdrachten() {
+  const cases = [
+    ['Een stad', 'Knokke-Heist kocht Proud voor de rotonde aan de Heistlaan: negen meter hoog en drie en een halve ton cortenstaal.', workUrl(by.proud), by.proud.cover, 'Proud in de mist', 'c-1'],
+    ['Een festival', 'Tomorrowland bestelde in 2012 twaalf vuurpilaren voor het decor. Ze staan er elk jaar opnieuw.', workUrl(by['fantasy-flame-pillars']), by['fantasy-flame-pillars'].cover, 'Fantasy Flame Pillars op Tomorrowland', 'c-2'],
+    ['Een bedrijf', 'Een monumentaal werk voor de site van Fujirebio in het Technologiepark in Zwijnaarde, 2024.', null, pg('will5'), 'Het monumentale werk aan het gebouw van Fujirebio', 'c-3'],
+  ];
+  const steps = [
+    ['Kennismaking', 'William komt naar de plek en kijkt naar de ruimte, het licht en de ondergrond.'],
+    ['Ontwerp', 'Je krijgt een schets en een voorstel: vorm, maat en materiaal.'],
+    ['Plaatsing', 'Hij maakt het beeld in zijn atelier, zorgt voor de fundering en plaatst het waterpas en stormvast.'],
+  ];
+  const hero = by['ring-of-hope'].cover;
+  return shell({
+    title: 'Opdrachten · Williams', active: 'opdrachten',
+    desc: 'Een beeld op maat voor een tuin, een stad, een bedrijf of een evenement. William Roobrouck ontwerpt, maakt en plaatst het zelf.',
+    body: `<div class="pg pg-op">
+  ${crumbs([['Opdrachten']])}
+  <section class="pg-op-top">
+    <figure class="pg-op-img">${pic(hero, 'Ring of Hope in een weide', '100vw', '', true)}</figure>
+    <h1>Opdrachten</h1>
+    <p class="lead">Een beeld dat precies past bij de plek.</p>
   </section>
-  <div class="mf-scatter">${list.map((w, i) => mfWork(w, SCAT[(i + 2) % SCAT.length])).join('')}</div>
-  <details class="mf-more"><summary>Lees meer over ${c.short === 'Groot' ? 'grote tuinbeelden' : c.short === 'Abstract' ? 'abstracte tuinbeelden' : 'cortenstaal'}</summary><p>De bestaande tekst van de oude site, voor Google. Klapt open voor wie meer wil lezen.</p></details>
-  <a class="mf-btn" href="/contact/">Neem contact op</a>`, key);
-}
-
-function mfOpdrachten() {
-  const cases = [['Een stad', 'Proud, 9 m hoog, voor Knokke-Heist.', 'proud', '3/4', 'c-1'], ['Een festival', 'Twaalf vuurpilaren voor Tomorrowland.', 'fantasy-flame-pillars', '4/3', 'c-2'], ['Een bedrijf', 'Een monumentaal werk voor Fujirebio.', null, '16/9', 'c-3']];
-  return mfPage('Opdrachten', `
-  <section class="mf-op-hero">${mfBox('Groot beeld van een werk op zijn plek', '21/9')}<div><h1>Opdrachten</h1><p class="mf-lead">Een beeld dat precies past bij de plek.</p></div></section>
-  <section class="mf-cases">${cases.map(([t, s, slug, r, cls]) => `<${slug ? `a href="${workUrl(by[slug])}"` : 'div'} class="mf-case ${cls}">${mfBox(t, r)}<h2>${t}</h2><p>${s}</p></${slug ? 'a' : 'div'}>`).join('')}</section>
-  <section class="mf-how"><h2>Zo werkt het</h2><div><p><b>Kennismaking</b>Op de plek zelf.</p><p><b>Ontwerp</b>Schets en voorstel.</p><p><b>Plaatsing</b>Gemaakt, geleverd, verankerd.</p></div></section>
-  <a class="mf-btn" href="/contact/">Neem contact op</a>`, 'opdrachten');
-}
-
-function mfOver() {
-  return mfPage('Over William', `
-  <section class="mf-ov">${mfBox('Video van William', '16/9')}<h1>William Roobrouck</h1></section>
-  <p class="mf-quote">Van de eerste schets tot het laatste laspunt doet hij alles zelf.</p>
-  <section class="mf-moments">
-    <figure class="m-1">${mfBox('Atelier van zijn grootvader', '4/5')}<figcaption><b>De Panne</b>Waar hij leerde lassen.</figcaption></figure>
-    <figure class="m-2">${mfBox('Atelier in Laarne', '3/2')}<figcaption><b>Laarne</b>Sinds 2008.</figcaption></figure>
-    <figure class="m-3">${mfBox('William vandaag', '1/1')}<figcaption><b>Nu</b>Werk tot negen meter hoog.</figcaption></figure>
-  </section>`, 'over');
-}
-
-function mfAgenda() {
-  return mfPage('Agenda', `
-  <h1 class="mf-h1">Agenda</h1>
-  <section class="mf-next-ev">${mfBox('Foto van de plek', '4/3')}<div><p class="mf-label">Binnenkort</p><h2>Naam van de expositie</h2><p>Datum en plaats</p><a class="mf-btn" href="#">Route</a></div></section>
-  <section class="mf-year"><p class="mf-yn">2024</p><p class="mf-ev">Monumentaal werk voor Fujirebio in Zwijnaarde. Tentoonstelling in Laarne. Kunstenroute Kwa-art in Kwaremont.</p>${mfBox('Foto uit 2024', '3/4')}</section>
-  <p class="mf-years-old">Eerder <span>2022</span><span>2021</span><span>2020</span><span>2019</span><span>2018</span><span>2012</span></p>`, 'agenda');
-}
-
-function mfContact() {
-  return mfPage('Contact', `
-  <section class="mf-ct">
-    <div><h1>Contact</h1><p class="mf-big">roobrouck.william@gmail.com</p><p class="mf-big">0497 53 51 58</p><p class="mf-meta">Veldstraat 9, 9270 Laarne</p></div>
-    <form class="mf-form"><span>Naam</span><span>E-mail</span><span class="tall">Bericht</span><a class="mf-btn">Verstuur</a></form>
+  <section class="pg-cases" aria-label="Voorbeelden">${cases.map(([t, s, href, i, alt, cls]) => `<${href ? `a href="${href}"` : 'div'} class="pg-case ${cls}"><span class="pg-case-i">${pic(i, alt, '(max-width: 900px) 90vw, 50vw')}</span><h2>${t}</h2><p>${s}</p></${href ? 'a' : 'div'}>`).join('')}</section>
+  <section class="pg-how" aria-labelledby="how-t">
+    <h2 id="how-t">Zo werkt het</h2>
+    <ol>${steps.map(([t, s]) => `<li><h3>${t}</h3><p>${s}</p></li>`).join('')}</ol>
   </section>
-  ${mfBox('Foto van het atelier', '21/9')}`, 'contact');
+  <div class="pg-end"><p>Elk uniek werk is genummerd en komt met een echtheidscertificaat.</p>${ctaBtn(contactUrl('maat'))}</div>
+</div>`,
+  });
+}
+
+/* ---------- Over William ---------- */
+function over() {
+  const moments = [
+    ['m-1', im('werken/sphere/making-of-03'), 'William slijpt een bol in staal, de vonken vliegen', 'De Panne', 'In het atelier van zijn grootvader leerde hij als kind boren, lassen en zagen.'],
+    ['m-2', im('werken/layered-sphere/making-of-03'), 'Het atelier in Laarne met een bol in aanbouw', 'Laarne', 'Sinds 2008 woont en werkt hij hier, in zijn eigen atelier.'],
+    ['m-3', im('werken/proud/making-of-04'), 'William voor Proud, negen meter hoog', 'Nu', 'Beelden tot negen meter hoog, zoals Proud in Knokke-Heist.'],
+  ];
+  return shell({
+    title: 'Over William · Williams', active: 'over',
+    desc: 'William Roobrouck (1977) maakt beelden in staal, cortenstaal en brons. Van de eerste schets tot het laatste laspunt doet hij alles zelf, in Laarne.',
+    body: `<div class="pg pg-ov">
+  ${crumbs([['Over William']])}
+  <section class="pg-ov-top">
+    <video class="pg-ov-vid" src="/assets/video/william.mp4" poster="/assets/video/william-poster.jpg" muted loop playsinline controls preload="none" data-autoplay aria-label="Portretvideo van William in zijn atelier"></video>
+    <h1>William Roobrouck</h1>
+  </section>
+  <p class="pg-quote">Van de eerste schets tot het laatste laspunt doet hij alles zelf.</p>
+  <section class="pg-moments" aria-label="Momenten">${moments.map(([cls, i, alt, t, s]) => `<figure class="${cls}">${pic(i, alt, '(max-width: 900px) 90vw, 40vw')}<figcaption><b>${t}</b>${s}</figcaption></figure>`).join('')}</section>
+  <div class="pg-ov-txt">
+    <p>Geboren in Tienen in 1977, als kind vaak tussen Gent en De Panne. Zijn moeder schilderde aquarellen, zijn grootmoeder met olieverf, en zijn grootvader werkte met metaal, toevallig in de Kunstenaarslaan in De Panne.</p>
+    <p>Onder de naam Williams maakt hij objecten, beelden en design. Zijn inspiratie haalt hij uit de mens en de natuur, en vaak worden dat gezichten. Ze combineren staal en vuur, of ze werken met licht.</p>
+    <a class="link" href="/werk/">Bekijk het werk ${ICON.arrow}</a>
+  </div>
+</div>`,
+  });
+}
+
+/* ---------- Agenda ---------- */
+// Komende evenementen: leeg tot William nieuwe data bezorgt. Vorm: [titel, datum, plaats, route-url, beeld]
+const UPCOMING = [];
+const YEARS = [
+  ['2024', 'Een monumentaal werk voor Fujirebio in Zwijnaarde. Expositie op de kunstenroute Kwa-art in Kwaremont. Wintertentoonstelling in de Winterbar. Tentoonstelling in Laarne, van 14 tot 22 december.', pg('will4'), 'Werk van William op de kunstenroute Kwa-art'],
+  ['2022', 'Biënnale Artbox Expo in Venetië, van maart tot juli. Tuindagen in Kasteel Beervelde, in mei en oktober. Tentoonstelling in CC Scharpoord, Knokke-Heist. Expo De zomer van Wechel in Kasteel Wechelderzande, Lille.'],
+  ['2021', 'Artbox Expo in Zürich. Kunst in het dorp in OC Ter Loo, Bellingen. Zomerexpositie in De Maalderij, Zaffelare. Lak@rt Kunstroute in Laarne.'],
+  ['2020', 'Zomerexpositie in De Maalderij, Zaffelare. Art Knokke-Heist.'],
+  ['2019', 'Through your eyes wint zilver op de RHS Hampton Court Palace Garden Festival in Londen. Ook te zien in Art Center Horus in Latem, Buiten Beeld in Knokke-Heist, Beeldentuin Ravesteyn bij Rotterdam, de beeldenroute in Lo-Reninge, Expo Janot in Beersel en Lak@rt in Brugge en Laarne.', im(by['through-your-eyes'].gallery[0].src), 'Through your eyes op het festival in Hampton Court'],
+  ['2018', 'Mystique Sphere op de RHS Hampton Court Palace Garden Festival in Londen.', by['mystique-sphere'].cover, 'Mystique Sphere in een weide'],
+];
+function agenda() {
+  const up = UPCOMING.length
+    ? UPCOMING.map(([t, d, p, route, i]) => `<section class="pg-up">${i ? `<figure>${pic(i, t, '(max-width: 900px) 90vw, 46vw')}</figure>` : ''}<div><p class="pg-up-l">Binnenkort</p><h2>${t}</h2><p>${d}<br>${p}</p>${route ? `<a class="link" href="${route}" target="_blank" rel="noopener">Route ${ICON.arrow}</a>` : ''}</div></section>`).join('')
+    : `<section class="pg-up is-empty"><figure>${pic(pg('will2'), 'Een bol in cortenstaal voor een huis, bij de tentoonstelling in Laarne', '(max-width: 900px) 90vw, 40vw')}</figure><div><p class="pg-up-l">Binnenkort</p><h2>Nieuwe data volgen</h2><p>Wil je ze als eerste weten? Schrijf je onderaan in op de nieuwsbrief.</p><a class="link" href="#nieuwsbrief">Naar de nieuwsbrief ${ICON.arrow}</a></div></section>`;
+  return shell({
+    title: 'Agenda · Williams', active: 'agenda',
+    desc: 'Exposities en evenementen van William Roobrouck: van Venetië en Zürich tot Hampton Court in Londen en Knokke-Heist.',
+    body: `<div class="pg pg-ag">
+  ${crumbs([['Agenda']])}
+  <h1>Agenda</h1>
+  ${up}
+  ${YEARS.map(([y, t, i, alt], k) => `<section class="pg-year${i ? '' : ' no-img'}" id="jaar-${y}" role="tabpanel" aria-labelledby="tab-${y}"${k ? ' hidden' : ''}><p class="pg-yn" aria-hidden="true">${y}</p><p class="pg-ev">${t}</p>${i ? `<figure>${pic(i, alt, '(max-width: 900px) 70vw, 26vw')}</figure>` : ''}</section>`).join('')}
+  <div class="pg-years"><span>Jaar</span><div role="tablist" aria-label="Kies een jaar">${YEARS.map(([y], k) => `<button type="button" role="tab" id="tab-${y}" aria-controls="jaar-${y}" aria-selected="${!k}">${y}</button>`).join('')}</div></div>
+</div>`,
+  });
+}
+
+/* ---------- Contact ---------- */
+function contact() {
+  const subj = [['werk', 'Een werk uit de collectie'], ['maat', 'Een beeld op maat'], ['event', 'Een evenement']];
+  const fld = (id, label, type, extra = '', err = '') => `<label class="fld" for="${id}"><span>${label}</span><input id="${id}" name="${id}" type="${type}" ${extra}>${err ? `<em class="err" hidden>${err}</em>` : ''}</label>`;
+  return shell({
+    title: 'Contact · Williams', active: 'contact',
+    desc: 'Neem contact op met William Roobrouck voor een werk uit de collectie, een beeld op maat of een evenement. Atelier in Laarne.',
+    body: `<div class="pg pg-ct">
+  <section class="pg-ct-grid">
+    <div class="pg-ct-info">
+      ${crumbs([['Contact']])}
+      <h1>Contact</h1>
+      <p class="lead">Vertel waar je naar op zoek bent. William antwoordt zelf.</p>
+      <a class="ft-big" href="mailto:roobrouck.william@gmail.com">roobrouck.william@gmail.com</a>
+      <a class="ft-big" href="tel:+32497535158">0497 53 51 58</a>
+      <p class="pg-ct-adr">Atelier Williams<br>Veldstraat 9, 9270 Laarne<br><span class="mute">BE 0771 792 178</span></p>
+      <a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Veldstraat+9+9270+Laarne" target="_blank" rel="noopener">Route ${ICON.arrow}</a>
+    </div>
+    <form class="cf" novalidate>
+      <fieldset class="cf-subj"><legend>Waarover gaat het?</legend>${subj.map(([v, t], k) => `<label><input type="radio" name="o" value="${v}"${k ? '' : ' checked'}> ${t}</label>`).join('')}</fieldset>
+      ${fld('naam', 'Naam', 'text', 'autocomplete="name"')}
+      ${fld('email', 'E-mail *', 'email', 'required autocomplete="email"', 'Vul een geldig e-mailadres in.')}
+      ${fld('tel', 'Telefoon *', 'tel', 'required autocomplete="tel"', 'Vul je telefoonnummer in.')}
+      <label class="fld" for="bericht"><span>Bericht *</span><textarea id="bericht" name="bericht" required></textarea><em class="err" hidden>Schrijf een kort bericht.</em></label>
+      <label class="chk"><input type="checkbox" required> <span>Ik ga akkoord met de <a href="/privacy-policy/">privacyverklaring</a> *</span></label>
+      <button class="btn" type="submit">Verstuur ${ICON.arrow}</button>
+      <p class="cf-ok" hidden>Bedankt. William neemt zo snel mogelijk contact met je op.</p>
+    </form>
+  </section>
+  <figure class="pg-ct-img">${pic(im('werken/koesteren/making-of-03'), 'Het atelier in Laarne met een groot werk in aanbouw', '100vw')}</figure>
+</div>`,
+  });
 }
 
 /* ---------- Schrijven ---------- */
@@ -332,13 +508,13 @@ function write(rel, html) {
 }
 fs.rmSync(OUT, { recursive: true, force: true });
 write('', home());
-write('werk', mfWerk());
-works.forEach((w, i) => write(`portfolio/${w.slug}`, mfWerkpagina(w, i)));
-Object.keys(CATS).forEach(k => write(k, mfCategorie(k)));
-write('opdrachten', mfOpdrachten());
-write('over-william', mfOver());
-write('agenda', mfAgenda());
-write('contact', mfContact());
+write('werk', werk());
+works.forEach((w, i) => write(`portfolio/${w.slug}`, werkpagina(w, i)));
+Object.keys(CATS).forEach(k => write(k, categorie(k)));
+write('opdrachten', opdrachten());
+write('over-william', over());
+write('agenda', agenda());
+write('contact', contact());
 for (const d of ['assets/css', 'assets/js', 'assets/img', 'assets/video', 'assets/brand']) {
   fs.mkdirSync(path.dirname(OUT + d), { recursive: true });
   fs.symlinkSync(root + d, OUT + d);

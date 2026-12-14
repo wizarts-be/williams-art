@@ -623,7 +623,7 @@
  {
   "slug": "mystique-men",
   "oldUrl": "/portfolio/mystique-men/",
-  "title": "Mystique Men",
+  "title": "Mystique Man",
   "isNew": false,
   "comingSoon": false,
   "year": "2022",
@@ -829,9 +829,9 @@
    }
   ],
   "translations": {
-   "en": "Mystique Men",
-   "fr": "Mystique Men",
-   "de": "Mystique Men"
+   "en": "Mystique Man",
+   "fr": "Mystique Man",
+   "de": "Mystique Man"
   },
   "categories": [
    "grote-tuinbeelden"
@@ -1378,7 +1378,7 @@
  {
   "slug": "welding-sphere",
   "oldUrl": "/portfolio/welding_sphere/",
-  "title": "Welding Sphere",
+  "title": "Sphere",
   "isNew": false,
   "comingSoon": false,
   "year": "2020",
@@ -1484,8 +1484,8 @@
    }
   ],
   "translations": {
-   "en": "Welding Sphere",
-   "fr": "Welding Sphere",
+   "en": "Sphere",
+   "fr": "Sphere",
    "de": "Sphere"
   },
   "categories": [
@@ -2168,7 +2168,7 @@
   "story": [],
   "links": [],
   "cover": {
-   "src": "werken/the-sun/00-cover",
+   "src": "werken/the-sun/making-of-01",
    "w": 2560,
    "h": 1920
   },
