@@ -44,9 +44,18 @@
   const closeSub = () => { sub.hidden = true; werkBtn.setAttribute('aria-expanded', 'false'); };
   werkBtn.addEventListener('click', e => {
     e.stopPropagation();
+    if (e.pointerType === 'mouse' && innerWidth > 900 && !sub.hidden) return;
     const open = sub.hidden; sub.hidden = !open; werkBtn.setAttribute('aria-expanded', open);
     if (innerWidth > 900) { if (open) sub.style.setProperty('--sub-x', Math.max(8, werkBtn.getBoundingClientRect().left - 22) + 'px'); }
     else lenis && (open ? lenis.stop() : lenis.start());
+  });
+  /* Desktop met muis: openen bij hover, sluiten kort nadat de muis knop en paneel verlaat (klik blijft werken voor toetsenbord en touch) */
+  let subT;
+  const openSub = () => { clearTimeout(subT); if (!sub.hidden) return; sub.hidden = false; werkBtn.setAttribute('aria-expanded', 'true'); sub.style.setProperty('--sub-x', Math.max(8, werkBtn.getBoundingClientRect().left - 22) + 'px'); };
+  const hoverOk = e => e.pointerType === 'mouse' && innerWidth > 900;
+  [werkBtn, sub].forEach(el => {
+    el.addEventListener('pointerenter', e => { if (hoverOk(e)) openSub(); });
+    el.addEventListener('pointerleave', e => { if (hoverOk(e)) { clearTimeout(subT); subT = setTimeout(closeSub, 250); } });
   });
   document.addEventListener('click', e => { if (innerWidth > 900 && !sub.hidden && !sub.contains(e.target)) closeSub(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sub.hidden) { closeSub(); werkBtn.focus(); } });
