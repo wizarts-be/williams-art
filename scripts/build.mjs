@@ -86,7 +86,7 @@ function shell({ title, desc, body, active = '', bodyClass = '' }) {
     </nav>
   </div>
   <div class="hd-r">
-    <a href="/" class="mark-sm" aria-label="Williams, naar de startpagina"><img src="/assets/brand/williams-black.svg" width="1649" height="319" alt="" aria-hidden="true"></a>
+    <a href="/" class="mark-sm" aria-label="Williams, naar de startpagina"><img src="/assets/brand/williams-black.svg" width="2293" height="422" alt="" aria-hidden="true"></a>
   </div>
 </header>
 <div class="sub" id="sub" hidden>
@@ -144,7 +144,7 @@ function footer() {
       <p class="nl-ok" hidden>Bedankt, je staat op de lijst.</p>
     </form>
   </div>
-  <div class="ft-word" aria-hidden="true"><img src="/assets/brand/williams-black.svg" width="1649" height="319" alt="" loading="lazy"></div>
+  <div class="ft-word" aria-hidden="true"><img src="/assets/brand/williams-black.svg" width="2293" height="422" alt="" loading="lazy"></div>
   <div class="ft-base"><span>The Love story of art &amp; craft</span><span>BE 0771 792 178</span><span><a href="/privacy-policy/">Privacy</a>  <a href="/cookie-policy/">Cookies</a></span><span><a href="https://wizarts.be" target="_blank" rel="noopener">Website door Wizarts</a></span></div>
 </footer>`;
 }
@@ -200,7 +200,7 @@ function home() {
 
   const body = `
 <section class="hero">
-  <h1 class="hero-mark"><span class="hm-word"><img src="/assets/brand/williams-black.svg" width="1649" height="319" alt="Williams" fetchpriority="high"></span></h1>
+  <h1 class="hero-mark"><span class="hm-word"><img src="/assets/brand/williams-black.svg" width="2293" height="422" alt="Williams" fetchpriority="high"></span></h1>
 </section>
 ${strip(STRIP)}
 <section class="scale" aria-labelledby="sc-t">
