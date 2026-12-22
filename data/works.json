@@ -1390,9 +1390,9 @@
   ],
   "links": [],
   "cover": {
-   "src": "werken/sphere/00-cover",
-   "w": 2560,
-   "h": 1707
+   "src": "werken/sphere/03",
+   "w": 4032,
+   "h": 3024
   },
   "gallery": [
    {
@@ -1406,9 +1406,9 @@
     "h": 1920
    },
    {
-    "src": "werken/sphere/03",
-    "w": 4032,
-    "h": 3024
+    "src": "werken/sphere/00-cover",
+    "w": 2560,
+    "h": 1707
    },
    {
     "src": "werken/sphere/04",
@@ -2168,11 +2168,16 @@
   "story": [],
   "links": [],
   "cover": {
-   "src": "werken/the-sun/making-of-01",
-   "w": 2560,
-   "h": 1920
+   "src": "werken/the-sun/01",
+   "w": 960,
+   "h": 1280
   },
   "gallery": [
+   {
+    "src": "werken/the-sun/01",
+    "w": 960,
+    "h": 1280
+   },
    {
     "src": "werken/the-sun/making-of-01",
     "w": 2560,
